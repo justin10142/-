@@ -324,6 +324,47 @@
       localStorage.setItem(CONFIRMED_IDS_KEY, JSON.stringify([...set]));
     }
 
+    function syncPushButtonUI() {
+      const label = document.getElementById('pushLabel');
+      const btn = document.getElementById('btnPush');
+      if (!label || !btn) return;
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        label.textContent = '推播已開啟';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition';
+      } else {
+        label.textContent = '開啟網頁通知';
+      }
+    }
+
+    async function requestPushPermission(silent = false) {
+      if (!('Notification' in window)) {
+        if (!silent) {
+          showToast('📱', 'iPhone 請按分享 →「加入主畫面」後開啟即可接收通知');
+        }
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        syncPushButtonUI();
+        if (!silent) showToast('🔔', '網頁通知已處於開啟狀態！');
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        if (!silent) showToast('⚠️', '你先前已封鎖通知，請至瀏覽器網站設定開啟');
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        syncPushButtonUI();
+        if (perm === 'granted' && !silent) {
+          showToast('🔔', '已預設開啟瀏覽器推播提醒！');
+        }
+      } catch (e) {}
+    }
+
     function initApp() {
       getWebhookUrl();
       loadLocalAlerts();
@@ -331,6 +372,14 @@
       renderStatusTags();
       renderAll();
       updateWebhookBadge();
+      syncPushButtonUI();
+
+      // 只要使用者首次點擊網頁任何地方，若尚未授權通知就自動詢問開啟
+      document.addEventListener('pointerdown', () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+          requestPushPermission(true);
+        }
+      }, { once: true });
 
       fetchCloudAlerts(true);
       setInterval(() => fetchCloudAlerts(false), 12000);
@@ -828,20 +877,6 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.36);
       } catch (e) {}
-    }
-
-    async function requestPushPermission() {
-      if (!('Notification' in window)) {
-        showToast('ℹ️', '已啟用網頁即時同步與 LINE 官方帳號推播');
-        return;
-      }
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        document.getElementById('pushLabel').textContent = '推播已開啟';
-        showToast('🔔', '已開啟瀏覽器與 LINE 雙重推播提醒！');
-      } else {
-        showToast('ℹ️', '網頁即時同步與 LINE 推播皆可正常運作');
-      }
     }
 
     function sendBrowserNotification(title, body) {

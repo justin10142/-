@@ -254,7 +254,7 @@
   </div>
 
   <script>
-    const DEFAULT_GAS_LINE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxKfUToEHqo84yCxr1ZcPM3TVtvz5mUtw3qLIUpROMCHVu9gU04vuIBgC1l8lu608zD/exec';
+    const DEFAULT_GAS_LINE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx94kud0ZHyUgLyLU0D0UJCGKOdJpqDShfxpQlNEVoITdq4I_kAyRtv4_T-ao6dKvqtPA/exec';
 
     const STALE_WEBHOOK_IDS = [
       'AKfycbxaRaqvLRElU5cHWvdHWMuya1HWPrU8y8h6F8R6oDycev7UuxiwqZ1HE_YH7Mixe7c',
@@ -268,7 +268,8 @@
       'AKfycbzyaHPKc2bslxhL0GPQ2kgRBn7-pbwwBeTPe0fXhpaE56M5HXmSHuytI3hZzNsZ2rjzxA',
       'AKfycbzj7gh9VuhNT42sGrFsQ-VcQKRjZ83dgC6yMGKmtkh_xI6YZvU6S63efEb903pm21ORJQ',
       'AKfycbyVYdEGy8WYvZerLR43bqXtQuAytrHU7wJxPBeg4mbGiMsVfDYnxR0YvJYN-GXJCACsGA',
-      'AKfycbz8jCvtqcpacmBnY6xD0vaZdd8dKZNthL9CfHY11KmLdLikB26cZ28qIy1XQXeR-OQWfw'
+      'AKfycbz8jCvtqcpacmBnY6xD0vaZdd8dKZNthL9CfHY11KmLdLikB26cZ28qIy1XQXeR-OQWfw',
+      'AKfycbxKfUToEHqo84yCxr1ZcPM3TVtvz5mUtw3qLIUpROMCHVu9gU04vuIBgC1l8lu608zD'
     ];
 
     const ZONES = [
@@ -376,7 +377,6 @@
       updateWebhookBadge();
       syncPushButtonUI();
 
-      // 只要使用者首次點擊網頁任何地方，若尚未授權通知就自動詢問開啟
       document.addEventListener('pointerdown', () => {
         if ('Notification' in window && Notification.permission === 'default') {
           requestPushPermission(true);
